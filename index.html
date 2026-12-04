@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fff8ed">
   <meta name="description" content="Handmade crochet hair accessories, keepsakes, baby knits and custom creations by Crochet by Chandu.">
+    <link rel="icon" type="image/jpeg" href="images/crochet-by-chandu-logo.jpg">
   <title>Crochet by Chandu | Little things, made with love</title>
   <style>
     :root {
@@ -37,7 +38,7 @@
     .site-header { position: sticky; top: 0; z-index: 10; background: rgba(255, 248, 237, .92); backdrop-filter: blur(12px); }
     .nav { max-width: 1180px; min-height: 82px; margin: auto; padding: .8rem 2rem; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
     .brand { display: inline-flex; gap: .72rem; align-items: center; text-decoration: none; }
-    .brand-mark { width: 48px; height: 48px; border-radius: 43% 57% 54% 46%; background: var(--rose); display: grid; place-items: center; color: white; font-weight: 900; box-shadow: inset 0 -4px 0 rgba(137, 71, 75, .1); transform: rotate(-5deg); }
+    .brand-mark { display: block; flex: 0 0 58px; width: 58px; height: 58px; border-radius: 50%; object-fit: contain; }
     .brand-name { font: 700 1.1rem/1.1 var(--font); }
     .brand-name small { display: block; margin-top: .28rem; color: var(--soft-ink); font-size: .65rem; font-weight: 500; letter-spacing: .09em; text-transform: uppercase; }
     .nav-links { display: flex; align-items: center; gap: 1.6rem; }
@@ -108,6 +109,11 @@
     .story-art::before { width: 72%; height: 62%; }
     .story-art::after { width: 52%; height: 42%; transform: rotate(20deg); }
     .story-flower { position: relative; z-index: 1; color: #b87a7c; font-size: 7.5rem; text-shadow: 0 5px 0 rgba(255,255,255,.3); }
+    .story-logo { position: relative; z-index: 1; display: block; width: min(88%, 340px); height: auto; border-radius: 50%; box-shadow: 0 16px 40px rgba(91,57,72,.16); }
+    .social-showcase { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 2rem; padding: clamp(1.2rem, 3vw, 2.5rem); border: 1px solid rgba(255,255,255,.9); border-radius: 38px; background: linear-gradient(135deg, #f8e9df, #f2e8f5); box-shadow: var(--shadow); }
+    .social-showcase img { display: block; width: 100%; max-width: 500px; height: auto; margin: auto; border: 7px solid rgba(255,255,255,.8); border-radius: 30px; box-shadow: 0 14px 35px rgba(91,57,72,.12); }
+    .social-copy { padding: 1.2rem; }
+    .social-copy p { max-width: 450px; margin: 1rem 0 1.4rem; color: var(--soft-ink); }
     .story-copy p { max-width: 560px; color: var(--soft-ink); }
     .contact-layout { display: grid; grid-template-columns: 1.15fr .85fr; gap: 2rem; align-items: center; margin-top: 3rem; padding: 2.5rem; border-radius: 38px; background: linear-gradient(135deg, #f7e5d5, #f4eaf4); scroll-margin-top: 105px; }
     .contact-copy > p { max-width: 570px; margin: 1rem 0 1.3rem; color: var(--soft-ink); }
@@ -126,13 +132,14 @@
     .instagram-card strong { display: block; margin-top: .25rem; color: #ac666e; font-size: .9rem; }    .footer { padding: 2.3rem 2rem 1.2rem; color: #fff8ed; background: #81676a; }
     .footer-inner { max-width: 1180px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
     .footer .brand-name small { color: #f4dfd5; }
-    .footer .brand-mark { color: #81676a; background: #f5df9f; }
+    .footer .brand-mark { background: transparent; }
     .footer-links { display: flex; flex-wrap: wrap; gap: 1.2rem; }
     .footer-links a { color: #fff8ed; text-decoration: none; font-size: .8rem; }
     .copyright { max-width: 1180px; margin: 1.7rem auto 0; padding-top: .8rem; border-top: 1px solid rgba(255,255,255,.25); color: #f2dfd3; font-size: .72rem; }
     @media (max-width: 900px) { .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hero-inner { min-height: 520px; } .hero-photo.main { left: 25%; } .custom-panel { padding: 2.2rem; } }
     @media (max-width: 700px) {
       .nav { min-height: 72px; padding: .7rem 1.15rem; }
+      .brand-mark { flex-basis: 50px; width: 50px; height: 50px; }
       .menu-toggle { display: block; }
       .nav-links { display: none; position: absolute; top: 68px; left: 1rem; right: 1rem; padding: 1.15rem; flex-direction: column; align-items: stretch; gap: .95rem; border: 1px solid var(--line); border-radius: 25px; background: var(--paper); box-shadow: var(--shadow); }
       .nav-links.open { display: flex; }
@@ -154,6 +161,8 @@
       .story-grid { grid-template-columns: 1fr; gap: 1.7rem; }
       .story-art { min-height: 250px; }
       .story-flower { font-size: 6rem; }
+      .social-showcase { grid-template-columns: 1fr; gap: 1rem; }
+      .social-copy { padding: .6rem; }
       .contact-layout { grid-template-columns: 1fr; padding: 1.5rem; border-radius: 30px; } .instagram-card { justify-content: flex-start; }
       .footer-inner { align-items: flex-start; flex-direction: column; }
     }
@@ -164,7 +173,7 @@
   <div class="announcement">Handmade slowly, with a little extra love ✿</div>
   <header class="site-header">
     <div class="nav">
-      <a class="brand" href="#home" aria-label="Crochet by Chandu home"><span class="brand-mark">CC</span><span class="brand-name">Crochet by Chandu<small>Little loops, lots of love</small></span></a>
+      <a class="brand" href="#home" aria-label="Crochet by Chandu home"><img class="brand-mark" src="images/crochet-by-chandu-logo.jpg" alt=""><span class="brand-name">Crochet by Chandu<small>Little loops, lots of love</small></span></a>
       <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
       <nav class="nav-links" aria-label="Main navigation"><a href="#collection">Shop the makes</a><a href="#custom">Custom ideas</a><a href="#story">Our story</a><a href="#contact-details">Say hello</a><a class="nav-button" href="#contact">Make a request&nbsp; ♡</a></nav>
     </div>
@@ -204,6 +213,7 @@
         </div>
       </div>
     </section>
+    <section class="section" id="featured-post"><div class="section-inner social-showcase"><img src="images/black-floral-headband-showcase.jpg" alt="Crochet by Chandu Instagram-style showcase of a black crochet headband with yellow-centered flowers" loading="lazy"><div class="social-copy"><div class="eyebrow">A little favourite from Instagram</div><h2>Black florals,<br>made by hand.</h2><p>A closer look at Chandu’s black floral crochet headband, styled for a cosy, cheerful moment. Have one in mind? Send a request and ask about colours or custom details.</p><div class="hero-actions"><a class="button" href="#contact">Ask about this piece&nbsp; ♡</a><a class="button soft" href="https://www.instagram.com/crochet_by_chandu/" target="_blank" rel="noopener noreferrer">Visit Instagram&nbsp; ↗</a></div></div></div></section>
     <section class="section custom-wrap" id="custom">
       <div class="section-inner custom-panel">
         <div><div class="eyebrow">Small things for little ones</div><h2>Cosy stitches,<br>made with care.</h2><p>Chandu also makes baby pieces, including small sweaters, headbands, gloves and socks. Have another custom idea? Share it, and Chandu will let you know what’s feasible before confirming your order.</p><a class="button" href="#contact">Ask about a custom idea&nbsp; ♡</a></div>
@@ -211,11 +221,11 @@
       </div>
     </section>
     <section class="section" id="story">
-      <div class="section-inner story-grid"><div class="story-art" aria-hidden="true"><span class="story-flower">✿</span></div><div class="story-copy"><div class="eyebrow">A note from Chandu</div><h2>One loop at a time.</h2><p>Crochet by Chandu is a small handmade business built around the joy of making. Each piece starts with yarn, a hook, and a little imagination—then grows one loop at a time.</p><p>Thank you for supporting handmade work and the care that goes into every stitch.</p><a class="button soft" href="#collection">See the little collection&nbsp; ↗</a></div></div>
+      <div class="section-inner story-grid"><div class="story-art"><img class="story-logo" src="images/crochet-by-chandu-logo.jpg" alt="Crochet by Chandu logo with a purple ball of yarn and the words Little loops, lots of love"></div><div class="story-copy"><div class="eyebrow">A note from Chandu</div><h2>One loop at a time.</h2><p>Crochet by Chandu is a small handmade business built around the joy of making. Each piece starts with yarn, a hook, and a little imagination—then grows one loop at a time.</p><p>Thank you for supporting handmade work and the care that goes into every stitch.</p><a class="button soft" href="#collection">See the little collection&nbsp; ↗</a></div></div>
     </section>
     <section class="section" id="contact"><div class="section-inner"><div class="request-heading"><div class="eyebrow">Ready to make it yours?</div><h2>Let’s start with your idea.</h2><p>Tell Chandu what you’re looking for. You can ask about a favourite from the collection or share a custom idea, and Chandu will confirm what’s possible.</p></div><div class="tally-form"><iframe data-tally-src="https://tally.so/embed/aO28qX?alignLeft=1&amp;hideTitle=1&amp;transparentBackground=1&amp;dynamicHeight=1" loading="lazy" width="100%" height="1422" frameborder="0" marginheight="0" marginwidth="0" title="Crochet by Chandu Product &amp; Custom Request"></iframe><script>var d=document,w="https://tally.so/widgets/embed.js",v=function(){if(typeof Tally!=="undefined"){Tally.loadEmbeds()}else{d.querySelectorAll('iframe[data-tally-src]:not([src])').forEach(function(e){e.src=e.dataset.tallySrc})}};if(typeof Tally!=="undefined"){v()}else if(d.querySelector('script[src="'+w+'"]')===null){var s=d.createElement("script");s.src=w;s.onload=v;s.onerror=v;d.body.appendChild(s)}</script></div><div class="contact-layout" id="contact-details"><div class="contact-copy"><div class="eyebrow">Questions, ideas, or just a hello</div><h2>Say hello to Chandu.</h2><p>For a quick question, an order update, or a little hello, reach out here—or follow along on Instagram.</p><div class="contact-links"><a class="contact-link" href="mailto:chanduuu1626@gmail.com"><span class="contact-icon">✉</span><span><small>Email</small><strong>chanduuu1626@gmail.com</strong></span></a><a class="contact-link" href="tel:8073416466"><span class="contact-icon">☎</span><span><small>Main phone</small><strong>80734 16466</strong></span></a><a class="contact-link" href="tel:9731132404"><span class="contact-icon">☎</span><span><small>Backup phone</small><strong>97311 32404</strong></span></a></div></div><a class="instagram-card" href="https://www.instagram.com/crochet_by_chandu/" target="_blank" rel="noopener noreferrer"><img src="images/instagram-qr.jpg" alt="Scan this QR code to find Crochet by Chandu on Instagram" loading="lazy"><span><small>Follow along on Instagram</small><strong>@crochet_by_chandu&nbsp; ↗</strong></span></a></div></div></section>
   </main>
-  <footer class="footer"><div class="footer-inner"><a class="brand" href="#home"><span class="brand-mark">CC</span><span class="brand-name">Crochet by Chandu<small>Little loops, lots of love</small></span></a><nav class="footer-links" aria-label="Footer navigation"><a href="#collection">Collection</a><a href="#custom">Custom ideas</a><a href="#story">Our story</a><a href="#contact">Contact</a></nav></div><div class="copyright">© <span id="year"></span> Crochet by Chandu · Handmade slowly, with love.</div></footer>
+  <footer class="footer"><div class="footer-inner"><a class="brand" href="#home"><img class="brand-mark" src="images/crochet-by-chandu-logo.jpg" alt=""><span class="brand-name">Crochet by Chandu<small>Little loops, lots of love</small></span></a><nav class="footer-links" aria-label="Footer navigation"><a href="#collection">Collection</a><a href="#custom">Custom ideas</a><a href="#story">Our story</a><a href="#contact">Contact</a></nav></div><div class="copyright">© <span id="year"></span> Crochet by Chandu · Handmade slowly, with love.</div></footer>
   <script>
     document.querySelectorAll('.filter').forEach((button) => {
       button.addEventListener('click', () => {
