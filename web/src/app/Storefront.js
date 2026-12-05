@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { getSupabaseBrowserClient } from "../lib/supabase";
+import { getSupabasePublicClient } from "../lib/supabase";
 
 const fallbackProducts = [
   {
@@ -66,16 +66,14 @@ const fallbackProducts = [
   },
 ];
 
-const categories = [
-  { id: "all", label: "All the makes" },
-  { id: "hair", label: "Hair accessories" },
-  { id: "keychains", label: "Keychains" },
-  { id: "other", label: "More creations" },
-];
-
 const instagramUrl = "https://www.instagram.com/crochet_by_chandu/";
 const favoritesKey = "crochet-by-chandu-saved-pieces";
-const categoryTags = { hair: "Hair accessories", keychains: "Keepsakes", other: "More creations" };
+const categoryTags = {
+  hair: "Hair accessories",
+  keychains: "Keepsakes",
+  baby: "Baby & little ones",
+  other: "More creations",
+};
 const productBackgrounds = {
   "colourful-headbands": "#e8ead8",
   "bow-hair-ties": "#fae4da",
@@ -97,13 +95,14 @@ export default function Storefront() {
   const [isSubmittingRequest, setIsSubmittingRequest] = useState(false);
   const [requestStatus, setRequestStatus] = useState(null);
   const [customerEmailInput, setCustomerEmailInput] = useState("");
+  const [requestedItemsInput, setRequestedItemsInput] = useState("");
 
   useEffect(() => {
     let isMounted = true;
 
     async function loadProducts() {
       try {
-        const { data, error } = await getSupabaseBrowserClient()
+        const { data, error } = await getSupabasePublicClient()
           .from("products")
           .select("slug, name, category, description, image_url")
           .eq("is_active", true)
@@ -145,13 +144,18 @@ export default function Storefront() {
   }, []);
 
   useEffect(() => {
+    let storedIds = [];
     try {
-      const storedIds = JSON.parse(window.localStorage.getItem(favoritesKey) || "[]");
-      if (Array.isArray(storedIds)) setSavedIds(storedIds);
+      const saved = JSON.parse(window.localStorage.getItem(favoritesKey) || "[]");
+      if (Array.isArray(saved)) storedIds = saved;
     } catch {
       window.localStorage.removeItem(favoritesKey);
     }
-    setFavoritesLoaded(true);
+    const timer = window.setTimeout(() => {
+      setSavedIds(storedIds);
+      setFavoritesLoaded(true);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -162,8 +166,17 @@ export default function Storefront() {
 
   const savedProducts = useMemo(
     () => products.filter((product) => savedIds.includes(product.id)),
-    [savedIds],
+    [products, savedIds],
   );
+
+  const categories = useMemo(() => {
+    const productCategories = [...new Set(products.map((product) => product.category).filter(Boolean))];
+    const labelFor = (id) => categoryTags[id] || `${id.charAt(0).toUpperCase()}${id.slice(1)}`;
+    return [
+      { id: "all", label: "All the makes" },
+      ...productCategories.map((id) => ({ id, label: labelFor(id) })),
+    ];
+  }, [products]);
 
   const visibleProducts = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -175,12 +188,22 @@ export default function Storefront() {
         .includes(normalizedQuery);
       return matchesCategory && matchesSaved && matchesSearch;
     });
-  }, [activeCategory, query, savedIds, showSavedOnly]);
+  }, [activeCategory, products, query, savedIds, showSavedOnly]);
 
   function toggleSaved(id) {
     setSavedIds((current) =>
       current.includes(id) ? current.filter((savedId) => savedId !== id) : [...current, id],
     );
+  }
+
+  function addItemsToRequest(titles) {
+    setRequestedItemsInput((current) => {
+      const existing = current.split(/[\n,]/).map((item) => item.trim()).filter(Boolean);
+      const additions = titles.filter((title) => !existing.some((item) => item.toLowerCase() === title.toLowerCase()));
+      return [...existing, ...additions].join(", ");
+    });
+    setRequestStatus(null);
+    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function closeMenu() {
@@ -210,7 +233,7 @@ export default function Storefront() {
         throw new Error("Please tell Chandu what you’d like to request.");
       }
 
-      const supabase = getSupabaseBrowserClient();
+      const supabase = getSupabasePublicClient();
       let inspirationImagePath = null;
 
       if (inspirationImage instanceof File && inspirationImage.size > 0) {
@@ -246,13 +269,14 @@ export default function Storefront() {
         requested_items: requestedItems,
         message: String(formData.get("message") || "").trim(),
         email_status_updates: Boolean(customerEmail) && formData.get("emailUpdates") === "on",
-        inspiration_image_path: inspirationImagePath,
+        inspiration_image_url: inspirationImagePath,
       });
 
       if (error) throw error;
 
       form.reset();
       setCustomerEmailInput("");
+      setRequestedItemsInput("");
       setRequestStatus({ type: "success", message: "Your request is on its way to Chandu. Thank you for supporting handmade! ♡" });
     } catch (error) {
       console.error("Customer request could not be saved:", error);
@@ -376,9 +400,9 @@ export default function Storefront() {
                   <div className="eyebrow">Saved with a little love</div>
                   <p>{savedProducts.map((product) => product.title).join(" · ")}</p>
                 </div>
-                <a className="button" href={instagramUrl} target="_blank" rel="noopener noreferrer">
+                <button className="button" type="button" onClick={() => addItemsToRequest(savedProducts.map((product) => product.title))}>
                   Ask about my saved picks&nbsp; ♡
-                </a>
+                </button>
               </div>
             )}
 
@@ -405,7 +429,7 @@ export default function Storefront() {
                         <h3 className="product-title">{product.title}</h3>
                         <p className="product-note">{product.note}</p>
                         <div className="product-actions">
-                          <a className="product-request" href={instagramUrl} target="_blank" rel="noopener noreferrer">Ask about this&nbsp; ↗</a>
+                          <button className="product-request" type="button" onClick={() => addItemsToRequest([product.title])}>Add to my request&nbsp; ↓</button>
                         </div>
                       </div>
                     </article>
@@ -426,7 +450,7 @@ export default function Storefront() {
               <h2>Black florals,<br />made by hand.</h2>
               <p>A closer look at Chandu’s black floral crochet headband, styled for a cosy, cheerful moment. Ask about colours or custom details.</p>
               <div className="hero-actions">
-                <a className="button" href={instagramUrl} target="_blank" rel="noopener noreferrer">Ask about this piece&nbsp; ♡</a>
+                <button className="button" type="button" onClick={() => addItemsToRequest(["Black floral headband"])}>Ask about this piece&nbsp; ♡</button>
                 <a className="button soft" href={instagramUrl} target="_blank" rel="noopener noreferrer">Visit Instagram&nbsp; ↗</a>
               </div>
             </div>
@@ -439,7 +463,7 @@ export default function Storefront() {
               <div className="eyebrow">Small things for little ones</div>
               <h2>Cosy stitches,<br />made with care.</h2>
               <p>Chandu also makes baby pieces, including small sweaters, headbands, gloves and socks. Have another custom idea? Share it, and Chandu will let you know what’s feasible before confirming your order.</p>
-              <a className="button" href={instagramUrl} target="_blank" rel="noopener noreferrer">Ask about a custom idea&nbsp; ♡</a>
+              <a className="button" href="#contact">Ask about a custom idea&nbsp; ♡</a>
             </div>
             <div className="baby-list" aria-label="Baby crochet items">
               <div className="baby-chip" style={{ "--chip": "#f7d9d2" }}><span>🧶</span>Small sweaters</div>
@@ -490,7 +514,7 @@ export default function Storefront() {
                 </label>
                 <label className="enquiry-field enquiry-field-wide">
                   <span>What would you like? <b aria-hidden="true">*</b></span>
-                  <textarea name="requestedItems" rows={3} maxLength={1200} required placeholder="A floral headband in lavender, baby socks, a little keychain…" />
+                  <textarea name="requestedItems" rows={3} maxLength={1200} required={savedProducts.length === 0} value={requestedItemsInput} onChange={(event) => setRequestedItemsInput(event.target.value)} placeholder="A floral headband in lavender, baby socks, a little keychain…" />
                   <small>Separate different pieces with commas or put each on a new line.</small>
                 </label>
                 <label className="enquiry-field enquiry-field-wide">
@@ -549,7 +573,7 @@ export default function Storefront() {
         <div className="footer-inner">
           <a className="brand" href="#home"><img className="brand-mark" src="/images/crochet-by-chandu-logo.jpg" alt="" /><span className="brand-name">Crochet by Chandu<small>Little loops, lots of love</small></span></a>
           <nav className="footer-links" aria-label="Footer navigation">
-            <a href="#collection">Collection</a><a href="#custom">Custom ideas</a><a href="#story">Our story</a><a href="#contact">Contact</a>
+            <a href="#collection">Collection</a><a href="#custom">Custom ideas</a><a href="#story">Our story</a><a href="#contact">Contact</a><a href="/admin">Owner studio</a>
           </nav>
         </div>
         <div className="copyright">© 2026 Crochet by Chandu · Handmade slowly, with love.</div>

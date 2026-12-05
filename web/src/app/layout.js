@@ -5,7 +5,7 @@ export const metadata = {
   description:
     "Handmade crochet hair accessories, keepsakes, baby knits, and custom creations by Crochet by Chandu.",
   icons: {
-    icon: "/images/crochet-by-chandu-logo.jpg",
+    icon: "/icon.svg",
   },
 };
 
