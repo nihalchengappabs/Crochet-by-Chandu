@@ -19,9 +19,8 @@ Have a particular colour, style, or idea in mind? Share it with Chandu. Custom p
 
 Have a question or want to ask about a piece? Say hello:
 
-- **Email:** [chanduuu1626@gmail.com](mailto:chanduuu1626@gmail.com)
-- **Main phone:** [+91 80734 16466](tel:+918073416466)
-- **Backup phone:** [+91 97311 32404](tel:+919731132404)
+- **Email:** [crochetbychandu@gmail.com](mailto:crochetbychandu@gmail.com)
+- **Phone:** [+91 97311 32404](tel:+919731132404)
 - **Instagram:** [@crochet_by_chandu](https://www.instagram.com/crochet_by_chandu/)
 
 ## Visit the website
