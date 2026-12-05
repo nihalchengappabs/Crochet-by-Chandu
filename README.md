@@ -15,6 +15,10 @@ Welcome to Crochet by Chandu, a small handmade crochet business creating cheerfu
 
 Have a particular colour, style, or idea in mind? Share it with Chandu. Custom pieces are considered based on what’s feasible, and details can be discussed before an order is confirmed.
 
+## Finding a favourite
+
+Browse the little collection and save the pieces you love while you explore. To ask about a product or request something custom, send Chandu a note through the website. The form asks for your name, phone number, and what you’d like; email, a message, and an inspiration image are optional. Chandu will review custom ideas and get back to you about what’s possible.
+
 ## Get in touch
 
 Have a question or want to ask about a piece? Say hello:
