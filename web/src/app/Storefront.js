@@ -70,7 +70,7 @@ const instagramUrl = "https://www.instagram.com/crochet_by_chandu/";
 const favoritesKey = "crochet-by-chandu-saved-pieces";
 const categoryTags = {
   hair: "Hair accessories",
-  keychains: "Keepsakes",
+  keychains: "Keychains",
   baby: "Baby & little ones",
   other: "More creations",
 };
@@ -427,9 +427,9 @@ export default function Storefront() {
                           const imageIndex = (imageIndexes[product.id] || 0) % images.length;
                           return (
                             <>
-                              <img src={images[imageIndex]} alt={imageIndex === 0 ? product.alt : `${product.title}, styled on a model as inspiration`} loading="lazy" />
-                              {imageIndex === 1 && <span className="product-image-label">AI try-on inspiration</span>}
-                              {images.length > 1 && <div className="product-image-controls" aria-label={`Photos of ${product.title}`}><button type="button" aria-label="Previous product photo" onClick={() => changeProductImage(product.id, images.length, -1)}>â€¹</button><span>{imageIndex + 1} / {images.length}</span><button type="button" aria-label="Next product photo" onClick={() => changeProductImage(product.id, images.length, 1)}>â€º</button></div>}
+                              <img className={imageIndex === 0 ? "product-original-image" : "product-worn-image"} src={images[imageIndex]} alt={imageIndex === 0 ? product.alt : `AI styled inspiration for ${product.title}`} loading="lazy" />
+                              {imageIndex === 1 && <span className="product-image-label">AI styled inspiration</span>}
+                              {images.length > 1 && <div className="product-image-controls" aria-label={`Photos of ${product.title}`}><button className="gallery-arrow gallery-arrow-prev" type="button" aria-label="Previous product photo" onClick={() => changeProductImage(product.id, images.length, -1)} /><span>{imageIndex + 1} / {images.length}</span><button className="gallery-arrow gallery-arrow-next" type="button" aria-label="Next product photo" onClick={() => changeProductImage(product.id, images.length, 1)} /></div>}
                             </>
                           );
                         })()}
