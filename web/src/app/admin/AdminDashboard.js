@@ -12,10 +12,14 @@ const STATUS_LABELS = {
 };
 const CATEGORY_LABELS = { hair: "Hair accessories", keychains: "Keychains", baby: "Baby & little ones", other: "More creations" };
 const SHOP_TAGS = { hair: "Hair accessories", keychains: "Keepsakes", baby: "Baby & little ones", other: "More creations" };
-const EMPTY_PRODUCT = { name: "", category: "hair", description: "", image_url: "", is_active: true, sort_order: 0 };
+const EMPTY_PRODUCT = { name: "", category: "hair", description: "", image_url: "", secondary_image_url: "", is_active: true, sort_order: 0 };
 
 function formatDate(value) {
   return new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+}
+
+function getProductImages(product) {
+  return [product.image_url, product.secondary_image_url].filter(Boolean);
 }
 
 function slugify(value) {
@@ -40,6 +44,7 @@ export default function AdminDashboard() {
   const [signedImages, setSignedImages] = useState({});
   const [editingProduct, setEditingProduct] = useState(null);
   const [previewProduct, setPreviewProduct] = useState(null);
+  const [previewImageIndex, setPreviewImageIndex] = useState(0);
 
   useEffect(() => {
     if (!previewProduct) return;
@@ -69,7 +74,7 @@ export default function AdminDashboard() {
     setNotice("");
     const [enquiryResult, productResult] = await Promise.all([
       supabase.from("enquiries").select("id, customer_name, customer_email, customer_phone, requested_items, message, inspiration_image_url, status, status_note, created_at").order("created_at", { ascending: false }).limit(200),
-      supabase.from("products").select("id, slug, name, category, description, image_url, is_active, sort_order").order("sort_order", { ascending: true }).order("name", { ascending: true }),
+      supabase.from("products").select("id, slug, name, category, description, image_url, secondary_image_url, is_active, sort_order").order("sort_order", { ascending: true }).order("name", { ascending: true }),
     ]);
     const errors = [enquiryResult.error, productResult.error].filter(Boolean);
     if (enquiryResult.data) setEnquiries(enquiryResult.data);
@@ -146,22 +151,28 @@ export default function AdminDashboard() {
     const formData = new FormData(event.currentTarget);
     const name = String(formData.get("name") || "").trim();
     const image = formData.get("image");
+    const secondImage = formData.get("secondary_image");
     let imageUrl = String(formData.get("image_url") || "").trim() || null;
+    let secondImageUrl = String(formData.get("secondary_image_url") || "").trim() || null;
     try {
-      if (image instanceof File && image.size > 0) {
-        const ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[image.type];
+      const uploadProductPhoto = async (file) => {
+        if (!(file instanceof File) || file.size === 0) return null;
+        const ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[file.type];
         if (!ext) throw new Error("Choose a JPG, PNG, or WebP photo.");
-        if (image.size > 10 * 1024 * 1024) throw new Error("Product photos must be 10 MB or smaller.");
+        if (file.size > 10 * 1024 * 1024) throw new Error("Product photos must be 10 MB or smaller.");
         const path = `catalog/${crypto.randomUUID()}.${ext}`;
-        const { data, error } = await supabase.storage.from("product-images").upload(path, image, { contentType: image.type, upsert: false });
+        const { data, error } = await supabase.storage.from("product-images").upload(path, file, { contentType: file.type, upsert: false });
         if (error) throw error;
-        imageUrl = supabase.storage.from("product-images").getPublicUrl(data.path).data.publicUrl;
-      }
+        return supabase.storage.from("product-images").getPublicUrl(data.path).data.publicUrl;
+      };
+      imageUrl = await uploadProductPhoto(image) || imageUrl;
+      secondImageUrl = await uploadProductPhoto(secondImage) || secondImageUrl;
       const values = {
         name,
         category: String(formData.get("category")),
         description: String(formData.get("description") || "").trim(),
         image_url: imageUrl,
+        secondary_image_url: secondImageUrl,
         is_active: formData.get("is_active") === "on",
         sort_order: Number(formData.get("sort_order") || 0),
       };
@@ -237,8 +248,10 @@ export default function AdminDashboard() {
             <label>Product name<input name="name" defaultValue={editingProduct.name} required maxLength={120} /></label>
             <label>Category<select name="category" defaultValue={editingProduct.category || "hair"}>{Object.entries(CATEGORY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
             <label className="editor-wide">Description<textarea name="description" rows={3} defaultValue={editingProduct.description} maxLength={500} /></label>
-            <label className="editor-wide">Photo<input name="image" type="file" accept="image/jpeg,image/png,image/webp" /><small>Optional JPG, PNG, or WebP photo; max 10 MB.{editingProduct.image_url ? " Upload a new image to replace the current one." : ""}</small></label>
+            <label>Product photo<input name="image" type="file" accept="image/jpeg,image/png,image/webp" /><small>Real product photo Â· JPG, PNG, or WebP Â· max 10 MB.</small></label>
             <input type="hidden" name="image_url" value={editingProduct.image_url || ""} readOnly />
+            <label>Second photo<input name="secondary_image" type="file" accept="image/jpeg,image/png,image/webp" /><small>Optional try-on or alternate view Â· max 10 MB.</small></label>
+            <input type="hidden" name="secondary_image_url" value={editingProduct.secondary_image_url || ""} readOnly />
             <label>Display order<input name="sort_order" type="number" defaultValue={editingProduct.sort_order ?? products.length * 10} /></label>
             <label className="active-toggle"><input name="is_active" type="checkbox" defaultChecked={editingProduct.is_active !== false} /> Show in customer shop</label>
           </div>
@@ -246,7 +259,7 @@ export default function AdminDashboard() {
         </form>}
         {loading && products.length === 0 ? <p className="admin-empty">Loading your pieces…</p> : <div className="owner-products">{products.map((product) => <article className={`owner-product${product.is_active ? "" : " is-hidden"}`} key={product.id}>
           <div className="owner-product-photo">{product.image_url ? <img src={product.image_url} alt="" /> : <span>🧶</span>}<span className="product-visibility">{product.is_active ? "In shop" : "Tucked away"}</span><button className="product-edit-overlay" type="button" onClick={() => setEditingProduct(product)} aria-label={`Edit ${product.name}`}>✎ <span>Edit</span></button></div>
-          <div className="owner-product-info"><span>{CATEGORY_LABELS[product.category] || product.category}</span><h3>{product.name}</h3><p>{product.description || "Add a little description when you’re ready."}</p><div className="owner-product-actions"><button className="admin-secondary" onClick={() => setEditingProduct(product)}>Edit piece</button><button className="admin-secondary" onClick={() => setPreviewProduct(product)}>Preview in shop</button></div></div>
+          <div className="owner-product-info"><span>{CATEGORY_LABELS[product.category] || product.category}</span><h3>{product.name}</h3><p>{product.description || "Add a little description when you’re ready."}</p><div className="owner-product-actions"><button className="admin-secondary" onClick={() => setEditingProduct(product)}>Edit piece</button><button className="admin-secondary" onClick={() => { setPreviewImageIndex(0); setPreviewProduct(product); }}>Preview in shop</button></div></div>
         </article>)}</div>}
       </section>}
       {previewProduct && <div className="admin-preview-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setPreviewProduct(null); }}>
@@ -254,7 +267,12 @@ export default function AdminDashboard() {
           <div className="admin-preview-heading"><div><p className="eyebrow">Customer view</p><h2 id="admin-preview-title">A little shop preview</h2></div><button className="admin-preview-close" type="button" onClick={() => setPreviewProduct(null)} aria-label="Close preview">×</button></div>
           <p className="admin-preview-note">This uses the same photo crop and product card styling customers see in the shop.</p>
           <article className="product-card admin-preview-card">
-            <div className="product-photo"><img src={previewProduct.image_url || "/images/crochet-by-chandu-logo.jpg"} alt={`${previewProduct.name} as shown in the customer shop`} /></div>
+            <div className="product-photo">{(() => {
+              const images = getProductImages(previewProduct);
+              const imageIndex = images.length ? previewImageIndex % images.length : 0;
+              const image = images[imageIndex] || "/images/crochet-by-chandu-logo.jpg";
+              return <><img src={image} alt={`${previewProduct.name}${imageIndex === 1 ? ", styled on a model as inspiration" : ""}`} />{imageIndex === 1 && <span className="product-image-label">AI try-on inspiration</span>}{images.length > 1 && <div className="product-image-controls" aria-label={`Photos of ${previewProduct.name}`}><button type="button" aria-label="Previous product photo" onClick={() => setPreviewImageIndex((imageIndex + images.length - 1) % images.length)}>â€¹</button><span>{imageIndex + 1} / {images.length}</span><button type="button" aria-label="Next product photo" onClick={() => setPreviewImageIndex((imageIndex + 1) % images.length)}>â€º</button></div>}</>;
+            })()}</div>
             <div className="product-info"><span className="product-tag">{SHOP_TAGS[previewProduct.category] || "Handmade crochet"}</span><h3 className="product-title">{previewProduct.name}</h3><p className="product-note">{previewProduct.description || "Made by hand with love."}</p><div className="product-actions"><span className="product-request">Add to my request&nbsp; ↓</span></div></div>
           </article>
           <button className="admin-preview-done" type="button" onClick={() => setPreviewProduct(null)}>Back to my collection</button>

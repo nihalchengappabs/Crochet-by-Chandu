@@ -91,6 +91,7 @@ export default function Storefront() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [favoritesLoaded, setFavoritesLoaded] = useState(false);
   const [products, setProducts] = useState(fallbackProducts);
+  const [imageIndexes, setImageIndexes] = useState({});
   const [catalogStatus, setCatalogStatus] = useState({ state: "loading", message: "Connecting to the product catalogue…" });
   const [isSubmittingRequest, setIsSubmittingRequest] = useState(false);
   const [requestStatus, setRequestStatus] = useState(null);
@@ -104,12 +105,12 @@ export default function Storefront() {
       try {
         const { data, error } = await getSupabasePublicClient()
           .from("products")
-          .select("slug, name, category, description, image_url")
+          .select("slug, name, category, description, image_url, secondary_image_url")
           .eq("is_active", true)
           .order("sort_order", { ascending: true });
 
         if (error) {
-          console.error("Supabase product catalogue request failed:", error);
+          console.warn("Supabase product catalogue request failed:", error);
           if (isMounted) {
             setCatalogStatus({ state: "fallback", message: `Supabase could not load products: ${error.message}` });
           }
@@ -124,6 +125,7 @@ export default function Storefront() {
             title: product.name,
             note: product.description || "Made by hand with love.",
             image: product.image_url || "/images/crochet-by-chandu-logo.jpg",
+            images: [product.image_url, product.secondary_image_url].filter(Boolean),
             alt: `${product.name}, handmade crochet by Crochet by Chandu`,
             background: productBackgrounds[product.slug] || "#f3e4d2",
           })));
@@ -189,6 +191,13 @@ export default function Storefront() {
       return matchesCategory && matchesSaved && matchesSearch;
     });
   }, [activeCategory, products, query, savedIds, showSavedOnly]);
+
+  function changeProductImage(id, count, offset) {
+    setImageIndexes((current) => ({
+      ...current,
+      [id]: ((current[id] || 0) + offset + count) % count,
+    }));
+  }
 
   function toggleSaved(id) {
     setSavedIds((current) =>
@@ -413,7 +422,17 @@ export default function Storefront() {
                   return (
                     <article className="product-card" data-product-id={product.id} key={product.id}>
                       <div className="product-photo" style={{ "--photo-bg": product.background }}>
-                        <img src={product.image} alt={product.alt} loading="lazy" />
+                        {(() => {
+                          const images = product.images?.length ? product.images : [product.image];
+                          const imageIndex = (imageIndexes[product.id] || 0) % images.length;
+                          return (
+                            <>
+                              <img src={images[imageIndex]} alt={imageIndex === 0 ? product.alt : `${product.title}, styled on a model as inspiration`} loading="lazy" />
+                              {imageIndex === 1 && <span className="product-image-label">AI try-on inspiration</span>}
+                              {images.length > 1 && <div className="product-image-controls" aria-label={`Photos of ${product.title}`}><button type="button" aria-label="Previous product photo" onClick={() => changeProductImage(product.id, images.length, -1)}>â€¹</button><span>{imageIndex + 1} / {images.length}</span><button type="button" aria-label="Next product photo" onClick={() => changeProductImage(product.id, images.length, 1)}>â€º</button></div>}
+                            </>
+                          );
+                        })()}
                         <button
                           className="favorite-toggle"
                           type="button"
