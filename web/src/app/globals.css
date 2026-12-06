@@ -104,6 +104,7 @@
     .product-card[data-product-id="cherry-hair-tie"] .product-original-image { object-position: center; }
     .product-card[data-product-id="crochet-bat-keychain"] .product-original-image { object-position: 54% center; }
     .product-card[data-product-id="red-bow-hair-ties"] .product-original-image { object-position: center 88%; }
+    .product-card[data-product-id="octopus-keychains"] .product-original-image { object-position: 58% center; }
     .product-image-controls { position: absolute; z-index: 3; right: .55rem; bottom: .55rem; left: .55rem; display: flex; justify-content: space-between; align-items: center; gap: .4rem; pointer-events: none; }
     .product-image-label { position: absolute; z-index: 4; top: .65rem; left: .65rem; padding: .28rem .55rem; border: 1px solid rgba(255,255,255,.9); border-radius: 999px; background: rgba(255,253,249,.96); color: #76545c; box-shadow: 0 3px 10px rgba(70,50,55,.15); font-size: .62rem; font-weight: 900; letter-spacing: .01em; }
     .product-image-controls button { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid rgba(255,255,255,.9); border-radius: 50%; background: rgba(255,253,249,.95); color: #72525a; box-shadow: 0 3px 10px rgba(70,50,55,.17); cursor: pointer; pointer-events: auto; font: inherit; font-size: 1.35rem; line-height: 1; }
